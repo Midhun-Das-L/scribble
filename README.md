@@ -11,6 +11,8 @@ Built with **Node.js** and a **from-scratch WebSocket (RFC 6455) server**. Zero 
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Tests](https://img.shields.io/badge/tests-node%3Atest-informational)
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Midhun-Das-L/scribble)
+
 <img src="docs/screenshots/drawing.png" alt="Drawing in a Scribble room" width="820" />
 
 </div>
@@ -71,6 +73,10 @@ No `npm install` needed — there are no dependencies. Open the URL in two brows
 | `npm start` | Start the server (`PORT` env var, default `3000`) |
 | `npm run dev` | Start with auto-restart on file changes (`node --watch`) |
 | `npm test` | Run the integration test suite (`node:test` + real WebSocket clients) |
+
+### One-click deploy (Render)
+
+Click **Deploy to Render** at the top of this page. `render.yaml` sets up a free Node web service (WebSockets supported) with `/healthz` as its health check. Render then gives you a public `https://scribble-xxxx.onrender.com` URL you can share.
 
 ### Docker
 
