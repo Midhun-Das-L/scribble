@@ -1,0 +1,17 @@
+{
+  "name": "scribble",
+  "version": "1.0.0",
+  "description": "Real-time multiplayer draw-and-guess game with a room lobby, live canvas sync, hints, scoring and a polished UI. Zero runtime dependencies.",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": ["game", "multiplayer", "websocket", "drawing", "pictionary", "canvas", "nodejs"],
+  "author": "Midhun Das L",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}

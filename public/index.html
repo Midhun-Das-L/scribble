@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Scribble — draw, guess, laugh</title>
+  <meta name="description" content="Real-time multiplayer drawing & guessing game. Create a room, invite friends, and start scribbling." />
+  <meta name="theme-color" content="#14112b" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="bg-doodles" aria-hidden="true"></div>
+  <div id="conn-banner" class="conn-banner" hidden>Reconnecting…</div>
+
+  <!-- ============ HOME ============ -->
+  <section id="screen-home" class="screen active">
+    <div class="home-wrap">
+      <h1 class="logo" aria-label="Scribble">
+        <span>s</span><span>c</span><span>r</span><span>i</span><span>b</span><span>b</span><span>l</span><span>e</span><span class="logo-pencil">✏️</span>
+      </h1>
+      <p class="tagline">Draw it. Guess it. Win it — with friends, in real time.</p>
+
+      <div class="card home-card">
+        <div class="avatar-builder">
+          <div class="avatar-stage">
+            <div id="avatar-preview" class="avatar-preview"></div>
+            <button class="icon-btn dice" id="avatar-random" title="Randomize" aria-label="Randomize avatar">🎲</button>
+          </div>
+          <div class="avatar-controls">
+            <div class="av-row" data-part="color"><button class="arrow" data-dir="-1" aria-label="Previous color">‹</button><span>Color</span><button class="arrow" data-dir="1" aria-label="Next color">›</button></div>
+            <div class="av-row" data-part="eyes"><button class="arrow" data-dir="-1" aria-label="Previous eyes">‹</button><span>Eyes</span><button class="arrow" data-dir="1" aria-label="Next eyes">›</button></div>
+            <div class="av-row" data-part="mouth"><button class="arrow" data-dir="-1" aria-label="Previous mouth">‹</button><span>Mouth</span><button class="arrow" data-dir="1" aria-label="Next mouth">›</button></div>
+            <div class="av-row" data-part="acc"><button class="arrow" data-dir="-1" aria-label="Previous accessory">‹</button><span>Extra</span><button class="arrow" data-dir="1" aria-label="Next accessory">›</button></div>
+          </div>
+        </div>
+
+        <label class="field">
+          <span class="field-label">Your nickname</span>
+          <input id="name-input" maxlength="16" placeholder="e.g. PicassoPanda" autocomplete="off" />
+        </label>
+
+        <button class="btn btn-primary btn-xl" id="btn-quick">⚡ Quick Play</button>
+        <div class="btn-row">
+          <button class="btn btn-secondary" id="btn-browse">🌐 Browse Rooms</button>
+          <button class="btn btn-accent" id="btn-create">✨ Create Room</button>
+        </div>
+        <form class="join-code" id="join-form">
+          <input id="code-input" maxlength="5" placeholder="ROOM CODE" autocomplete="off" spellcheck="false" />
+          <button class="btn btn-ghost" type="submit">Join</button>
+        </form>
+      </div>
+
+      <div class="how-to">
+        <div class="how"><b>1</b><span>Pick a room or create a private one for friends</span></div>
+        <div class="how"><b>2</b><span>When it's your turn, choose a word and draw it</span></div>
+        <div class="how"><b>3</b><span>Guess fast to score more — hints appear over time</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROOM BROWSER ============ -->
+  <section id="screen-browse" class="screen">
+    <div class="browse-wrap">
+      <header class="browse-head">
+        <button class="btn btn-ghost" data-nav="home">← Back</button>
+        <h2>Room Browser <span class="live-dot" title="Live updates"></span></h2>
+        <button class="btn btn-accent" id="btn-create-2">✨ New Room</button>
+      </header>
+      <div class="browse-filters card">
+        <input id="room-search" placeholder="🔎 Search rooms or hosts…" />
+        <select id="room-category"><option value="">All categories</option></select>
+        <label class="chip-toggle"><input type="checkbox" id="hide-full" /> <span>Hide full</span></label>
+        <label class="chip-toggle"><input type="checkbox" id="lobby-only" /> <span>Waiting only</span></label>
+      </div>
+      <div class="browse-stats" id="browse-stats"></div>
+      <div id="room-grid" class="room-grid"></div>
+      <div id="room-empty" class="room-empty" hidden>
+        <div class="empty-art">🖍️</div>
+        <h3>No rooms match… yet!</h3>
+        <p>Be the trendsetter — create one and invite your friends.</p>
+        <button class="btn btn-primary" id="btn-create-3">Create a room</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROOM (lobby + game) ============ -->
+  <section id="screen-room" class="screen">
+    <header class="game-top card">
+      <button class="icon-btn" id="btn-leave" title="Leave room" aria-label="Leave room">🚪</button>
+      <div class="room-meta">
+        <div class="room-title" id="room-title">Room</div>
+        <button class="code-chip" id="room-code" title="Copy invite link">#-----</button>
+      </div>
+      <div class="round-info" id="round-info">Waiting for players</div>
+      <div class="hint-wrap"><div class="word-hint" id="word-hint"></div><div class="hint-meta" id="hint-meta"></div></div>
+      <div class="timer" id="timer" hidden>
+        <svg viewBox="0 0 44 44"><circle class="timer-bg" cx="22" cy="22" r="19"/><circle class="timer-fg" id="timer-ring" cx="22" cy="22" r="19"/></svg>
+        <span id="timer-text">0</span>
+      </div>
+      <button class="icon-btn" id="btn-sound" title="Toggle sound" aria-label="Toggle sound">🔊</button>
+      <button class="icon-btn" id="btn-theme" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+    </header>
+
+    <div class="game-grid">
+      <aside class="players-panel card">
+        <div class="panel-title">Players <span id="player-count"></span></div>
+        <ul id="player-list" class="player-list"></ul>
+      </aside>
+
+      <main class="stage">
+        <!-- Lobby (pre-game) -->
+        <div id="lobby-panel" class="lobby-panel card">
+          <div class="lobby-head">
+            <h2>Game settings</h2>
+            <span class="host-note" id="host-note"></span>
+          </div>
+          <form id="settings-form" class="settings-grid">
+            <label class="field"><span class="field-label">Room name</span><input name="name" maxlength="32" /></label>
+            <label class="field"><span class="field-label">Category</span><select name="category"></select></label>
+            <label class="field range"><span class="field-label">Players <output data-for="maxPlayers"></output></span><input type="range" name="maxPlayers" min="2" max="12" /></label>
+            <label class="field range"><span class="field-label">Rounds <output data-for="rounds"></output></span><input type="range" name="rounds" min="1" max="10" /></label>
+            <label class="field range"><span class="field-label">Draw time <output data-for="drawTime"></output></span><input type="range" name="drawTime" min="30" max="180" step="10" /></label>
+            <label class="field range"><span class="field-label">Word choices <output data-for="wordChoices"></output></span><input type="range" name="wordChoices" min="1" max="5" /></label>
+            <label class="field range"><span class="field-label">Hints <output data-for="hints"></output></span><input type="range" name="hints" min="0" max="5" /></label>
+            <label class="field switch-field"><span class="field-label">Private room</span><span class="switch"><input type="checkbox" name="isPrivate" /><i></i></span></label>
+            <label class="field wide"><span class="field-label">Custom words <small>(comma separated)</small></span><textarea name="customWords" rows="2" placeholder="rubber duck, moonwalk, pizza cat"></textarea></label>
+            <label class="field switch-field wide"><span class="field-label">Use custom words only</span><span class="switch"><input type="checkbox" name="customOnly" /><i></i></span></label>
+          </form>
+          <div class="invite">
+            <div class="invite-text"><b>Invite friends</b><span id="invite-url"></span></div>
+            <button class="btn btn-secondary" id="btn-copy">📋 Copy link</button>
+          </div>
+          <button class="btn btn-primary btn-xl" id="btn-start">▶ Start game</button>
+          <p class="waiting-note" id="waiting-note"></p>
+        </div>
+
+        <!-- Game board -->
+        <div id="board-area" class="board-area" hidden>
+          <div class="board-frame">
+            <canvas id="board" aria-label="Drawing board"></canvas>
+            <div id="overlay" class="overlay" hidden></div>
+            <div id="reaction-layer" class="reaction-layer" aria-hidden="true"></div>
+            <div id="drawer-badge" class="drawer-badge" hidden></div>
+          </div>
+
+          <div id="toolbar" class="toolbar card" hidden>
+            <div class="palette" id="palette"></div>
+            <label class="custom-color" title="Custom color"><input type="color" id="color-picker" value="#1b1b2f" /><span>🎨</span></label>
+            <div class="sep"></div>
+            <div class="sizes" id="sizes"></div>
+            <div class="sep"></div>
+            <div class="tools">
+              <button class="tool active" data-tool="brush" title="Brush (B)">🖌️</button>
+              <button class="tool" data-tool="eraser" title="Eraser (E)">🧽</button>
+              <button class="tool" data-tool="fill" title="Fill (F)">🪣</button>
+              <button class="tool" id="btn-undo" title="Undo (Ctrl+Z)">↩️</button>
+              <button class="tool danger" id="btn-clear" title="Clear canvas">🗑️</button>
+            </div>
+          </div>
+
+          <div id="guess-bar" class="guess-bar card">
+            <div class="reactions" id="reactions"></div>
+            <div class="rate">
+              <button class="rate-btn" data-rate="1" title="Nice drawing!">👍</button>
+              <button class="rate-btn" data-rate="-1" title="Not great">👎</button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <aside class="chat-panel card">
+        <div class="panel-title">Chat & guesses</div>
+        <div id="chat-log" class="chat-log" aria-live="polite"></div>
+        <form id="chat-form" class="chat-form">
+          <input id="chat-input" maxlength="100" placeholder="Type your guess here…" autocomplete="off" />
+          <button class="btn btn-primary" type="submit" aria-label="Send">➤</button>
+        </form>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ CREATE ROOM MODAL ============ -->
+  <dialog id="modal-create" class="modal">
+    <form method="dialog" id="create-form" class="card modal-card">
+      <h2>✨ Create a room</h2>
+      <label class="field"><span class="field-label">Room name</span><input name="name" maxlength="32" placeholder="Doodle Dojo" /></label>
+      <div class="visibility">
+        <label class="vis-option"><input type="radio" name="visibility" value="public" checked /><span>🌐 <b>Public</b><small>Listed in the browser</small></span></label>
+        <label class="vis-option"><input type="radio" name="visibility" value="private" /><span>🔒 <b>Private</b><small>Join by code / link</small></span></label>
+      </div>
+      <div class="settings-grid compact">
+        <label class="field"><span class="field-label">Category</span><select name="category"></select></label>
+        <label class="field range"><span class="field-label">Players <output data-for="maxPlayers">8</output></span><input type="range" name="maxPlayers" min="2" max="12" value="8" /></label>
+        <label class="field range"><span class="field-label">Rounds <output data-for="rounds">3</output></span><input type="range" name="rounds" min="1" max="10" value="3" /></label>
+        <label class="field range"><span class="field-label">Draw time <output data-for="drawTime">80s</output></span><input type="range" name="drawTime" min="30" max="180" step="10" value="80" /></label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn btn-primary" value="create" id="create-submit">Create & join</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="assertive"></div>
+  <div id="brush-cursor" class="brush-cursor" hidden></div>
+  <canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
