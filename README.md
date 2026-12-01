@@ -72,7 +72,7 @@ No `npm install` needed — there are no dependencies. Open the URL in two brows
 |---|---|
 | `npm start` | Start the server (`PORT` env var, default `3000`) |
 | `npm run dev` | Start with auto-restart on file changes (`node --watch`) |
-| `npm test` | Run the integration test suite (`node:test` + real WebSocket clients) |
+| `npm test` | Run the integration test suite (`node:test` + real WebSocket clients; needs Node 22+ for the built-in `WebSocket`) |
 
 ### One-click deploy (Render)
 
