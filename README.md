@@ -9,7 +9,7 @@ Built with **Node.js** and a **from-scratch WebSocket (RFC 6455) server**. Zero 
 ![Node](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Tests](https://img.shields.io/badge/tests-node%3Atest-informational)
+[![CI](https://github.com/Midhun-Das-L/scribble/actions/workflows/ci.yml/badge.svg)](https://github.com/Midhun-Das-L/scribble/actions/workflows/ci.yml)
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Midhun-Das-L/scribble)
 
